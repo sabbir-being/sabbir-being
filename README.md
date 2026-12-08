@@ -106,7 +106,12 @@ an issue-tracker API with JWT auth and role-based filtering ([API →](https://d
 
 <div align="center">
 
-
+<picture>
+  <source media="(max-width: 500px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/sabbir-being/sabbir-being/main/Images/card-streak-mobile-dark.svg">
+  <source media="(max-width: 500px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/sabbir-being/sabbir-being/main/Images/card-streak-mobile-light.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/sabbir-being/sabbir-being/main/Images/card-streak-light.svg">
+  <img alt="Contribution streak: total contributions, current streak, longest streak" width="98%" src="https://raw.githubusercontent.com/sabbir-being/sabbir-being/main/Images/card-streak-dark.svg">
+</picture>
 <picture>
   <source media="(max-width: 500px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/sabbir-being/sabbir-being/main/Images/card-languages-mobile-dark.svg">
   <source media="(max-width: 500px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/sabbir-being/sabbir-being/main/Images/card-languages-mobile-light.svg">
@@ -126,12 +131,12 @@ an issue-tracker API with JWT auth and role-based filtering ([API →](https://d
   <img alt="Commits per year, split public versus private, current year to date" width="98%" src="https://raw.githubusercontent.com/sabbir-being/sabbir-being/main/Images/card-commits-dark.svg">
 </picture>
 
-<sub><b>On these numbers.</b> Public card services only see public repositories, so the language and
-commit cards above are generated from an authenticated token instead
-(<a href="scripts/gen_cards.py"><code>scripts/gen_cards.py</code></a>, refreshed weekly) and cover every
+<sub><b>On these numbers.</b> Public card services only see public repositories, so every card above is
+generated from an authenticated token instead
+(<a href="scripts/gen_cards.py"><code>scripts/gen_cards.py</code></a>, refreshed weekly) and covers every
 repository, private included. Language share is measured in bytes of code rather than repository count.
-Commit counts include private contributions, which the GitHub contribution calendar exposes even
-where the repositories stay closed.</sub>
+Commit and streak figures come from the GitHub contribution calendar, which counts private work even
+where the repositories stay closed. Nothing here is served by a third party.</sub>
 
 </div>
 
