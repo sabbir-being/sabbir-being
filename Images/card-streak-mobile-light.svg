@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" role="img" aria-label="Contribution streak">
+  <style>
+    text { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,'Liberation Sans',sans-serif; }
+    .t { font-size: 19px; font-weight: 600; fill: #0969DA; }
+    .s { font-size: 13px; fill: #6E7781; }
+    .l { font-size: 15px; fill: #1F2328; }
+    .m { font-size: 14px; fill: #57606A; }
+    .n { font-size: 30px; font-weight: 700; fill: #1F2328; }
+    .k { font-size: 13px; fill: #6E7781; letter-spacing: .04em; }
+  </style>
+  <rect x="0.5" y="0.5" width="399" height="299" rx="6"
+        fill="#FFFFFF" stroke="#D0D7DE"/>
+  <text class="t" x="18" y="28">Contribution streak</text>
+  <text class="s" x="18" y="50">contribution calendar · private included</text>
+  <text class="n" x="18" y="104">4,740</text><text class="k" x="18" y="123">TOTAL CONTRIBUTIONS</text><text class="s" x="18" y="139">all time</text>
+  <text class="n" x="18" y="176">3</text><text class="k" x="18" y="195">CURRENT STREAK</text><text class="s" x="18" y="211">Dec 6, 2026 to Dec 8, 2026</text>
+  <text class="n" x="18" y="248">51</text><text class="k" x="18" y="267">LONGEST STREAK</text><text class="s" x="18" y="283">Aug 9, 2026 to Sep 28, 2026</text>
+</svg>

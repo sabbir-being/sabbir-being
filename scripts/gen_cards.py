@@ -26,7 +26,7 @@ import sys
 import urllib.error
 import urllib.request
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 USER = os.environ.get("GH_USER", "sabbir-being")
 TOKEN = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
@@ -79,6 +79,18 @@ query($login:String!, $cursor:String) {
 }
 """
 
+CALENDAR_Q = """
+query($login:String!, $from:DateTime!, $to:DateTime!) {
+  user(login:$login) {
+    contributionsCollection(from:$from, to:$to) {
+      contributionCalendar {
+        weeks { contributionDays { date contributionCount } }
+      }
+    }
+  }
+}
+"""
+
 CONTRIB_Q = """
 query($login:String!, $from:DateTime!, $to:DateTime!) {
   user(login:$login) {
@@ -111,7 +123,7 @@ def collect():
 
     joined = 2021
     now = datetime.now(timezone.utc)
-    years = []
+    years, days = [], {}
     for y in range(joined, now.year + 1):
         c = graphql(CONTRIB_Q, login=USER,
                     **{"from": f"{y}-01-01T00:00:00Z", "to": f"{y}-12-31T23:59:59Z"}
@@ -120,6 +132,13 @@ def collect():
         if pub or priv:
             years.append({"year": y, "public": pub, "private": priv})
 
+        cal = graphql(CALENDAR_Q, login=USER,
+                      **{"from": f"{y}-01-01T00:00:00Z", "to": f"{y}-12-31T23:59:59Z"}
+                      )["user"]["contributionsCollection"]["contributionCalendar"]
+        for week in cal["weeks"]:
+            for day in week["contributionDays"]:
+                days[day["date"]] = day["contributionCount"]
+
     return {
         "lang_bytes": dict(lang_bytes),
         "lang_color": lang_color,
@@ -127,7 +146,64 @@ def collect():
         "private_repos": private,
         "stars": stars,
         "years": years,
+        "streak": streaks(days, now.date()),
         "generated": now.strftime("%Y-%m-%d"),
+    }
+
+
+def streaks(days, today):
+    """Current and longest run of consecutive days with at least one contribution.
+
+    A quiet today does not break the current streak: the day is not over yet, so the
+    count runs back from yesterday. A quiet yesterday does break it.
+    """
+    if not days:
+        return {"total": 0, "current": 0, "longest": 0,
+                "current_from": "", "current_to": "", "longest_from": "", "longest_to": ""}
+
+    dates = sorted(days)
+    total = sum(days.values())
+
+    longest = run = 0
+    longest_end = run_start = None
+    prev = None
+    for ds in dates:
+        d = date.fromisoformat(ds)
+        if days[ds] > 0:
+            if prev is not None and (d - prev).days == 1 and run:
+                run += 1
+            else:
+                run, run_start = 1, d
+            if run > longest:
+                longest, longest_end = run, d
+                longest_start = run_start
+            prev = d
+        else:
+            run, prev = 0, d
+
+    cur = 0
+    cur_end = None
+    probe = today
+    if days.get(probe.isoformat(), 0) == 0:
+        probe = date.fromordinal(probe.toordinal() - 1)
+    while days.get(probe.isoformat(), 0) > 0:
+        if cur_end is None:
+            cur_end = probe
+        cur += 1
+        probe = date.fromordinal(probe.toordinal() - 1)
+    cur_start = date.fromordinal(probe.toordinal() + 1) if cur else None
+
+    def fmt(d):
+        return d.strftime("%b %-d, %Y") if os.name != "nt" else d.strftime("%b %d, %Y").replace(" 0", " ")
+
+    return {
+        "total": total,
+        "current": cur,
+        "longest": longest,
+        "current_from": fmt(cur_start) if cur else "",
+        "current_to": fmt(cur_end) if cur else "",
+        "longest_from": fmt(longest_start) if longest else "",
+        "longest_to": fmt(longest_end) if longest else "",
     }
 
 
@@ -361,13 +437,58 @@ def card_commits(d, t, scale="desktop"):
     return W, H, frame(W, H, t, body, "Commits per year", sub, scale)
 
 
+def card_streak(d, t, scale="desktop"):
+    """Replaces the third-party streak card, whose host went 503 DEPLOYMENT_PAUSED.
+
+    Same contribution calendar the old service read, queried here with the token that
+    already renders the other cards, so the figure cannot vanish when somebody else
+    stops paying a hosting bill.
+    """
+    mob = scale == "mobile"
+    z = SCALES[scale]
+    pad = z["pad"]
+    s = d["streak"]
+
+    cells = [
+        (f"{s['total']:,}", "TOTAL CONTRIBUTIONS", "all time"),
+        (f"{s['current']:,}", "CURRENT STREAK",
+         f"{s['current_from']} to {s['current_to']}" if s["current"] else "none right now"),
+        (f"{s['longest']:,}", "LONGEST STREAK",
+         f"{s['longest_from']} to {s['longest_to']}" if s["longest"] else ""),
+    ]
+
+    out = []
+    if mob:
+        # three lines per row, so they need more separation than the 2x3 numbers card
+        W, row_h, y0 = W_MOBILE, 72, 104
+        for i, (num, label, note) in enumerate(cells):
+            y = y0 + i * row_h
+            out.append(f'<text class="n" x="{pad}" y="{y}">{esc(num)}</text>'
+                       f'<text class="k" x="{pad}" y="{y + 19}">{esc(label)}</text>'
+                       f'<text class="s" x="{pad}" y="{y + 35}">{esc(note)}</text>')
+        H = y0 + (len(cells) - 1) * row_h + 52
+    else:
+        W, H = W_CARD, 172
+        col_w = (W - pad * 2) / len(cells)
+        for i, (num, label, note) in enumerate(cells):
+            x = pad + i * col_w
+            out.append(f'<text class="n" x="{x:.0f}" y="112">{esc(num)}</text>'
+                       f'<text class="k" x="{x:.0f}" y="131">{esc(label)}</text>'
+                       f'<text class="s" x="{x:.0f}" y="148">{esc(note)}</text>')
+
+    body = "\n".join(f"  {o}" for o in out)
+    sub_t = ("contribution calendar · private included" if mob else
+             "from the GitHub contribution calendar, which already includes private work")
+    return W, H, frame(W, H, t, body, "Contribution streak", sub_t, scale)
+
+
 # ------------------------------------------------------------------------ main
 
 def main():
     d = collect()
     os.makedirs(OUT, exist_ok=True)
     for name, fn in (("languages", card_languages), ("numbers", card_numbers),
-                     ("commits", card_commits)):
+                     ("commits", card_commits), ("streak", card_streak)):
         for theme in ("dark", "light"):
             for scale in ("desktop", "mobile"):
                 _, _, svg = fn(d, theme, scale)
