@@ -106,13 +106,6 @@ an issue-tracker API with JWT auth and role-based filtering ([API →](https://d
 
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://streak-stats.vercel.app?user=sabbir-being&hide_border=true&background=0D1117&border=30363D&stroke=21262D&ring=58A6FF&fire=BF91F3&currStreakNum=E6EDF3&sideNums=8B949E&currStreakLabel=58A6FF&sideLabels=8B949E&dates=6E7681">
-  <source media="(prefers-color-scheme: light)" srcset="https://streak-stats.vercel.app?user=sabbir-being&hide_border=true&background=FFFFFF&border=D0D7DE&stroke=D8DEE4&ring=0969DA&fire=8250DF&currStreakNum=1F2328&sideNums=57606A&currStreakLabel=0969DA&sideLabels=57606A&dates=6E7781">
-  <img alt="Contribution streak" width="60%" src="https://streak-stats.vercel.app?user=sabbir-being&hide_border=true&background=0D1117&border=30363D&stroke=21262D&ring=58A6FF&fire=BF91F3&currStreakNum=E6EDF3&sideNums=8B949E&currStreakLabel=58A6FF&sideLabels=8B949E&dates=6E7681">
-</picture>
-
-<br/><br/>
 
 <picture>
   <source media="(max-width: 500px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/sabbir-being/sabbir-being/main/Images/card-languages-mobile-dark.svg">
@@ -137,7 +130,8 @@ an issue-tracker API with JWT auth and role-based filtering ([API →](https://d
 commit cards above are generated from an authenticated token instead
 (<a href="scripts/gen_cards.py"><code>scripts/gen_cards.py</code></a>, refreshed weekly) and cover every
 repository, private included. Language share is measured in bytes of code rather than repository count.
-The streak comes from the GitHub contribution calendar, which already includes private work.</sub>
+Commit counts include private contributions, which the GitHub contribution calendar exposes even
+where the repositories stay closed.</sub>
 
 </div>
 
