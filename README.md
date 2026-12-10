@@ -140,6 +140,16 @@ where the repositories stay closed. Nothing here is served by a third party.</su
 
 </div>
 
+### My year on YearShipped
+
+<div align="center">
+
+<a href="https://yearshipped.com/sabbir-being"><picture><source media="(prefers-color-scheme: dark)" srcset="https://yearshipped.com/card/sabbir-being.svg"><img alt="My year in code on YearShipped" src="https://yearshipped.com/card/sabbir-being.svg?theme=light"></picture></a>
+
+<sub>A live card from <a href="https://yearshipped.com">YearShipped</a>, a year in code for any GitHub username, which I built. Get yours at yearshipped.com.</sub>
+
+</div>
+
 ---
 
 Open to backend, platform and full-stack work. GMT+6, remote.
